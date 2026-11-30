@@ -12,7 +12,7 @@ its format must stay stable and machine-readable.
 
 ## Tech stack
 
-- .NET 10 (`net10.0`), C# with nullable reference types enabled
+- .NET 11 (`net11.0`), C# with nullable reference types enabled
 - Avalonia 12.1.4 (`Avalonia`, `Avalonia.Desktop`, `Avalonia.Themes.Fluent`, `Avalonia.Fonts.Inter`)
 - `AvaloniaUI.DiagnosticsSupport` (Debug builds only; `WithDeveloperTools()` in `Program.cs`)
 - Single project, no solution file, no test project yet

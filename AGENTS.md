@@ -25,6 +25,8 @@ its format must stay stable and machine-readable.
 | `Program.cs` | Entry point; `BuildAvaloniaApp()` (keep it, the designer uses it) |
 | `App.axaml` / `App.axaml.cs` | Application, Fluent theme, creates `MainWindow` |
 | `MainWindow.axaml` / `MainWindow.axaml.cs` | Main window (still the template placeholder) |
+| `ChartsWindow.axaml` / `ChartsWindow.axaml.cs` | Usage charts window (section 7), opened from the main window's **Usage charts** button |
+| `Controls/UsageBarChart.cs` | Hand-drawn bar chart control used by `ChartsWindow` |
 | `app.manifest` | Windows application manifest |
 | `ElectricityTracker.Tests/` | xUnit tests (for example `SettingsServiceTests.cs`); excluded from the app build by `Remove="ElectricityTracker.Tests/**"` items in `ElectricityTracker.csproj` |
 | `.junie/` | JetBrains Junie config; leave it alone |
@@ -36,7 +38,10 @@ Models/ElectricityReading.cs      // record: DateOnly Date, TimeOnly Time, int R
 Models/EnergyTariff.cs            // record: decimal RatePerKWh, int ResetDay + billing period dates
 Services/SettingsService.cs       // load/save the ini file
 Services/ReadingRepository.cs     // in-memory store + CSV load/save + usage calculation
+Services/UsageChartService.cs     // daily usage by interpolation + chart buckets per range
+Models/UsageChart.cs              // UsageRange, UsageBucket, UsageChart records for the charts
 MainWindow.axaml(.cs)             // input fields, add button, list of readings with usage
+ChartsWindow.axaml(.cs)           // usage charts, one tab per range
 ```
 
 ## Build and run
@@ -201,6 +206,41 @@ Date,Time,Reading,Notes
 - UTF-8, no BOM
 - When loading, skip the header and blank lines. Report malformed rows to the user (or log them)
   instead of crashing.
+
+### 7. Usage charts
+
+- A **Usage charts** button in the main window opens `ChartsWindow`, a separate non-modal window
+  (only one at a time; clicking again brings it to the front). It has one tab per range: **1 week**,
+  **1 month**, **6 months** and **1 year**. It refreshes whenever the readings change.
+- Readings are taken at irregular times, so usage is spread evenly over the time between two
+  readings (linear interpolation of the meter value). A day's usage is the interpolated value at the
+  next midnight minus the value at its own midnight. Only days that readings fully cover get a value;
+  other days show no bar rather than a guess. Every range ends with yesterday, since today is never
+  complete.
+- Bars and ranges:
+  - 1 week: the last 7 days, one bar per day (kWh that day)
+  - 1 month: the same day last month up to yesterday, one bar per day
+  - 6 months: the same day 6 months ago up to yesterday, one bar per Monday-to-Sunday week (the
+    first and last weeks are clipped to the range)
+  - 1 year: the current calendar month and the 11 before it, one bar per month
+  - Weekly and monthly bars show the **average kWh per covered day**, so part-covered and
+    different-length periods stay comparable. The y-axis is always kWh/day.
+- Above each chart, show the range's total kWh, the number of complete days, the average per day and
+  the cost (total × `RatePerKWh`). Draw a dashed line at the average of the bars. Hovering over a bar
+  highlights it and shows its date, usage and cost.
+- Negative usage is drawn as a bar below zero in a different colour, like the usage column it isn't
+  hidden.
+- The calculation lives in `Services/UsageChartService.cs` and is unit tested. The chart is drawn by
+  `Controls/UsageBarChart.cs` (no charting NuGet package). Like usage, chart data is derived and never
+  stored.
+
+## Planned work
+
+- **Usage by season chart (to do).** Add a chart that shows usage by season, for example average
+  kWh/day for summer, autumn, winter and spring, and how each season compares across years. Decide
+  before building it: the hemisphere and season boundaries (meteorological months, e.g. Dec-Feb, or
+  astronomical dates), whether to make them a setting in `settings.ini`, and whether it's a new tab in
+  `ChartsWindow`. Reuse the daily usage from `UsageChartService`.
 
 ## Coding conventions
 

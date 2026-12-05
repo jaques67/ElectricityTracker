@@ -19,6 +19,7 @@ public partial class MainWindow : Window
     private readonly ReadingRepository _repository = new();
     private readonly ObservableCollection<ReadingRow> _displayedReadings = new();
 
+    private ChartsWindow? _chartsWindow;
     private ElectricityReading? _pendingReplacement;
     private bool _isClosingHandled;
     private bool _newestFirst = true;
@@ -245,6 +246,22 @@ public partial class MainWindow : Window
             ReadingsList.SelectedItem = selectedRow;
             ReadingsList.ScrollIntoView(selectedRow);
         }
+
+        _chartsWindow?.Refresh();
+    }
+
+    private void OnChartsClick(object? sender, RoutedEventArgs e)
+    {
+        // Only one charts window; it stays in step with the readings until it's closed.
+        if (_chartsWindow is { } open)
+        {
+            open.Activate();
+            return;
+        }
+
+        _chartsWindow = new ChartsWindow(_repository, _settings);
+        _chartsWindow.Closed += (_, _) => _chartsWindow = null;
+        _chartsWindow.Show(this);
     }
 
     private void OnDateHeaderClick(object? sender, RoutedEventArgs e)

@@ -1,0 +1,50 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:controls="using:ElectricityTracker.Controls"
+        mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="520"
+        x:Class="ElectricityTracker.ChartsWindow"
+        Width="900" Height="520" MinWidth="480" MinHeight="320"
+        WindowStartupLocation="CenterOwner"
+        Title="Usage charts">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="ChartTextBrush" Color="#333333" />
+                    <SolidColorBrush x:Key="ChartBarBrush" Color="#3A78C2" />
+                    <SolidColorBrush x:Key="ChartHighlightBrush" Color="#E0892B" />
+                    <SolidColorBrush x:Key="ChartNegativeBrush" Color="#C0392B" />
+                    <SolidColorBrush x:Key="ChartGridBrush" Color="#E2E2E2" />
+                    <SolidColorBrush x:Key="ChartTooltipBrush" Color="#FFFFFF" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="ChartTextBrush" Color="#DDDDDD" />
+                    <SolidColorBrush x:Key="ChartBarBrush" Color="#5B9BE0" />
+                    <SolidColorBrush x:Key="ChartHighlightBrush" Color="#F0A04B" />
+                    <SolidColorBrush x:Key="ChartNegativeBrush" Color="#E5735F" />
+                    <SolidColorBrush x:Key="ChartGridBrush" Color="#3C3C3C" />
+                    <SolidColorBrush x:Key="ChartTooltipBrush" Color="#2B2B2B" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Window.Styles>
+        <Style Selector="controls|UsageBarChart">
+            <Setter Property="Foreground" Value="{DynamicResource ChartTextBrush}" />
+            <Setter Property="BarBrush" Value="{DynamicResource ChartBarBrush}" />
+            <Setter Property="HighlightBrush" Value="{DynamicResource ChartHighlightBrush}" />
+            <Setter Property="NegativeBrush" Value="{DynamicResource ChartNegativeBrush}" />
+            <Setter Property="GridBrush" Value="{DynamicResource ChartGridBrush}" />
+            <Setter Property="TooltipBackground" Value="{DynamicResource ChartTooltipBrush}" />
+        </Style>
+    </Window.Styles>
+
+    <Grid Margin="16" RowDefinitions="*,Auto">
+        <TabControl Grid.Row="0" x:Name="RangeTabs" />
+        <TextBlock Grid.Row="1" Margin="0,8,0,0" TextWrapping="Wrap" Foreground="Gray"
+                   Text="Usage between readings is spread evenly over the time between them. Only days that readings fully cover are shown, so charts end with yesterday. Hover over a bar for details." />
+    </Grid>
+</Window>

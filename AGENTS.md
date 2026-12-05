@@ -15,7 +15,8 @@ its format must stay stable and machine-readable.
 - .NET 11 (`net11.0`), C# with nullable reference types enabled
 - Avalonia 12.1.4 (`Avalonia`, `Avalonia.Desktop`, `Avalonia.Themes.Fluent`, `Avalonia.Fonts.Inter`)
 - `AvaloniaUI.DiagnosticsSupport` (Debug builds only; `WithDeveloperTools()` in `Program.cs`)
-- Single project, no solution file, no test project yet
+- App project plus an xUnit test project (`ElectricityTracker.Tests/`, in a subfolder of the app);
+  no solution file
 
 ## Current layout
 
@@ -25,6 +26,7 @@ its format must stay stable and machine-readable.
 | `App.axaml` / `App.axaml.cs` | Application, Fluent theme, creates `MainWindow` |
 | `MainWindow.axaml` / `MainWindow.axaml.cs` | Main window (still the template placeholder) |
 | `app.manifest` | Windows application manifest |
+| `ElectricityTracker.Tests/` | xUnit tests (for example `SettingsServiceTests.cs`); excluded from the app build by `Remove="ElectricityTracker.Tests/**"` items in `ElectricityTracker.csproj` |
 | `.junie/` | JetBrains Junie config; leave it alone |
 
 Suggested layout for new code (keep it small, don't over-engineer):
@@ -43,9 +45,12 @@ MainWindow.axaml(.cs)             // input fields, add button, list of readings 
 dotnet restore
 dotnet build
 dotnet run
+dotnet test ElectricityTracker.Tests
 ```
 
-Run `dotnet build` after changes and make sure it finishes with no errors or new warnings.
+Run `dotnet build` after changes and make sure it finishes with no errors or new warnings, then run
+`dotnet test ElectricityTracker.Tests` and make sure all tests pass. Put new tests in
+`ElectricityTracker.Tests/`, one test class per service, using a temp folder for any file I/O.
 
 ## Functional requirements
 
@@ -203,7 +208,7 @@ Date,Time,Reading,Notes
   indentation, `PascalCase` types and members, `_camelCase` private fields.
 - Keep nullable warnings at zero, and don't use `!` to silence them without good reason.
 - Use `async`/`await` for file and dialog I/O. Never block the UI thread with `.Result` or `.Wait()`.
-- Keep file I/O and parsing out of code-behind (put it in `Services/`) so it can be unit tested later.
+- Keep file I/O and parsing out of code-behind (put it in `Services/`) so it can be unit tested.
 - Don't add NuGet packages (MVVM toolkits, CSV or ini libraries) without asking the user first. The
   requirements can be met with the BCL and Avalonia.
 - Don't commit build output (`bin/`, `obj/`). It's already covered by `.gitignore`.

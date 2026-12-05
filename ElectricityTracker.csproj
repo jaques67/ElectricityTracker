@@ -7,6 +7,14 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- The test project lives in a subfolder; keep its files out of the app build. -->
+    <Compile Remove="ElectricityTracker.Tests/**" />
+    <EmbeddedResource Remove="ElectricityTracker.Tests/**" />
+    <None Remove="ElectricityTracker.Tests/**" />
+    <AvaloniaXaml Remove="ElectricityTracker.Tests/**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.1.4" />
     <PackageReference Include="Avalonia.Desktop" Version="12.1.4" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.4" />

@@ -80,7 +80,7 @@
             <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="models:ReadingRow">
                     <Grid ColumnDefinitions="110,70,150,110,90,110,*">
-                        <Button Grid.Column="0" Click="OnDateClick" ToolTip.Tip="Edit notes"
+                        <Button Grid.Column="0" Click="OnDateClick" ToolTip.Tip="Edit reading"
                                 Background="Transparent" BorderThickness="0" Padding="0" Cursor="Hand">
                             <TextBlock Text="{Binding Reading.Date, StringFormat='{}{0:yyyy-MM-dd}'}"
                                        TextDecorations="Underline" />

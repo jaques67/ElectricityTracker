@@ -103,16 +103,22 @@ public class ReadingRepository
         _readings[(normalised.Date, normalised.Time)] = normalised;
     }
 
-    /// <summary>Changes only the notes of an existing reading. Returns false if there is no reading at that date and time.</summary>
-    public bool UpdateNotes(DateOnly date, TimeOnly time, string? notes)
+    /// <summary>
+    /// Replaces the reading at the given date and time with the updated one, which may have a different date or time.
+    /// Returns false, changing nothing, if there is no such reading or another reading already has the new date and time.
+    /// </summary>
+    public bool TryUpdate(DateOnly date, TimeOnly time, ElectricityReading updated)
     {
-        var key = (date, ElectricityReading.TruncateToMinutes(time));
-        if (!_readings.TryGetValue(key, out var existing))
+        var oldKey = (date, ElectricityReading.TruncateToMinutes(time));
+        var normalised = Normalise(updated);
+        var newKey = (normalised.Date, normalised.Time);
+        if (!_readings.ContainsKey(oldKey) || (newKey != oldKey && _readings.ContainsKey(newKey)))
         {
             return false;
         }
 
-        _readings[key] = existing with { Notes = ElectricityReading.NormaliseNotes(notes) };
+        _readings.Remove(oldKey);
+        _readings[newKey] = normalised;
         return true;
     }
 

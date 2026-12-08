@@ -1,0 +1,31 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="420" d:DesignHeight="300"
+        x:Class="ElectricityTracker.EditReadingDialog"
+        Width="420" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Title="Edit reading">
+    <StackPanel Margin="16" Spacing="8">
+        <Grid ColumnDefinitions="80,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
+            <TextBlock Grid.Row="0" Text="Date" VerticalAlignment="Center" />
+            <CalendarDatePicker Grid.Row="0" Grid.Column="1" x:Name="DateInput" HorizontalAlignment="Stretch"
+                                SelectedDateFormat="Custom" CustomDateFormatString="yyyy-MM-dd" />
+            <TextBlock Grid.Row="1" Text="Time" VerticalAlignment="Center" />
+            <TimePicker Grid.Row="1" Grid.Column="1" x:Name="TimeInput" HorizontalAlignment="Stretch"
+                        ClockIdentifier="24HourClock" />
+            <TextBlock Grid.Row="2" Text="Reading" VerticalAlignment="Center" />
+            <NumericUpDown Grid.Row="2" Grid.Column="1" x:Name="ReadingInput" Minimum="0" Increment="1"
+                           ShowButtonSpinner="False" PlaceholderText="e.g. 12345" />
+            <TextBlock Grid.Row="3" Text="Notes" VerticalAlignment="Center" />
+            <TextBox Grid.Row="3" Grid.Column="1" x:Name="NotesInput" AcceptsReturn="False"
+                     PlaceholderText="e.g. used tumble dryer" />
+        </Grid>
+        <TextBlock x:Name="ErrorText" Foreground="IndianRed" TextWrapping="Wrap" IsVisible="False" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">
+            <Button Content="Save" IsDefault="True" Click="OnSaveClick" />
+            <Button Content="Cancel" IsCancel="True" Click="OnCancelClick" />
+        </StackPanel>
+    </StackPanel>
+</Window>

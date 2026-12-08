@@ -26,6 +26,7 @@ its format must stay stable and machine-readable.
 | `App.axaml` / `App.axaml.cs` | Application, Fluent theme, creates `MainWindow` |
 | `MainWindow.axaml` / `MainWindow.axaml.cs` | Main window (still the template placeholder) |
 | `ChartsWindow.axaml` / `ChartsWindow.axaml.cs` | Usage charts window (section 7), opened from the main window's **Usage charts** button |
+| `EditReadingDialog.axaml` / `EditReadingDialog.axaml.cs` | Dialog for editing a reading (section 4), opened by clicking its date |
 | `Controls/UsageBarChart.cs` | Hand-drawn bar chart control used by `ChartsWindow` |
 | `app.manifest` | Windows application manifest |
 | `ElectricityTracker.Tests/` | xUnit tests (for example `SettingsServiceTests.cs`); excluded from the app build by `Remove="ElectricityTracker.Tests/**"` items in `ElectricityTracker.csproj` |
@@ -158,17 +159,16 @@ Use the async `StorageProvider` APIs and call them once the window is shown (for
   and the total starts again at the first reading on or after each reset date. Show a summary of the
   current period's usage and cost above the list. Highlight the row where the period total resets in light gray
   (a dark gray in the dark theme). Like usage, these are derived and never stored.
-- **Editing notes:** clicking the date of a row in the list lets the user edit that reading's notes
-  (for example an inline `TextBox` in the Notes column, or a small dialog showing the current notes).
-  - Only the notes can be changed. Date, time and reading stay read-only, so the `(Date, Time)` key
-    and the usage values are unaffected.
-  - Apply the same rules as when adding: single line (`AcceptsReturn="False"`), normalised with
-    `ElectricityReading.NormaliseNotes`, and clearing the text removes the notes (`null`).
+- **Editing readings:** clicking the date of a row in the list opens `EditReadingDialog`, where the user
+  can change that entry's date, time, reading and notes.
+  - Apply the same validation as when adding (`ElectricityReading.TryCreate`). Clearing the notes
+    removes them (`null`). Show errors in the dialog and keep it open.
+  - If the new `(Date, Time)` belongs to another reading, show an error; never overwrite that reading.
   - Let the user confirm the change (Enter or a Save button) or cancel it (Escape or a Cancel
-    button). Cancelling leaves the notes as they were.
-  - Update the reading in the store through a `ReadingRepository` method (for example
-    `UpdateNotes(DateOnly date, TimeOnly time, string? notes)`), not in code-behind, then refresh the
-    list. Like every other change, it's written to the CSV only when the app closes.
+    button). Cancelling leaves the reading as it was.
+  - Update the store through `ReadingRepository.TryUpdate`, not in code-behind, then refresh the list
+    so usage, costs and charts are recalculated. Like every other change, it's written to the CSV only
+    when the app closes.
 
 ### 5. Saving on close
 

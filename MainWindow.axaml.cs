@@ -138,66 +138,28 @@ public partial class MainWindow : Window
             return;
         }
 
-        var reading = row.Reading;
-        var notes = await new NotesDialog(reading).ShowDialog<string?>(this);
-        if (notes is null)
+        var updated = await new EditReadingDialog(_repository, row.Reading).ShowDialog<ElectricityReading?>(this);
+        if (updated is null)
         {
             return;
         }
 
-        if (!_repository.UpdateNotes(reading.Date, reading.Time, notes))
-        {
-            ShowError($"No reading found for {FormatKey(reading)}.");
-            return;
-        }
-
-        RefreshReadings(reading);
-        ShowInfo($"Updated notes for {FormatKey(reading)}.");
+        // A pending replacement was checked against the readings before this edit.
+        HideReplace();
+        RefreshReadings(updated);
+        ShowInfo($"Updated reading for {FormatKey(updated)}: {updated.Reading.ToString(CultureInfo.InvariantCulture)}.");
     }
 
     private ElectricityReading? ReadInputs()
     {
-        if (DateInput.SelectedDate is not { } date)
+        if (!ElectricityReading.TryCreate(DateInput.SelectedDate, TimeInput.SelectedTime, ReadingInput.Value,
+                NotesInput.Text, out var reading, out var error))
         {
-            ShowError("Please choose a date.");
+            ShowError(error);
             return null;
         }
 
-        if (TimeInput.SelectedTime is not { } time)
-        {
-            ShowError("Please choose a time.");
-            return null;
-        }
-
-        if (ReadingInput.Value is not { } value)
-        {
-            ShowError("Please enter a reading.");
-            return null;
-        }
-
-        if (value < 0)
-        {
-            ShowError("The reading cannot be negative.");
-            return null;
-        }
-
-        if (value != decimal.Truncate(value))
-        {
-            ShowError("The reading must be a whole number.");
-            return null;
-        }
-
-        if (value > int.MaxValue)
-        {
-            ShowError("The reading is too large.");
-            return null;
-        }
-
-        return new ElectricityReading(
-            DateOnly.FromDateTime(date),
-            ElectricityReading.TruncateToMinutes(TimeOnly.FromTimeSpan(time)),
-            (int)value,
-            ElectricityReading.NormaliseNotes(NotesInput.Text));
+        return reading;
     }
 
     private void ResetInputs()

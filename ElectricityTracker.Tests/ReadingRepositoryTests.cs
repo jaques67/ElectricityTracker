@@ -155,53 +155,59 @@ public sealed class ReadingRepositoryTests : IDisposable
         Assert.False(repository.Contains(D("2026-10-26"), new TimeOnly(7, 30)));
     }
 
-    // ---- UpdateNotes ----
+    // ---- TryUpdate ----
 
     [Fact]
-    public void UpdateNotes_ChangesOnlyTheNotes()
+    public void TryUpdate_SameKey_ChangesReadingAndNotes_AndRecalculatesUsage()
     {
-        var repository = RepositoryWith(R("2026-10-25", "07:30", 100, "old"), R("2026-10-25", "08:00", 110));
+        var repository = RepositoryWith(
+            R("2026-10-25", "07:30", 100), R("2026-10-25", "12:00", 999, "old"), R("2026-10-25", "20:00", 130));
 
-        var updated = repository.UpdateNotes(D("2026-10-25"), T("07:30"), "  new\nnotes ");
+        Assert.True(repository.TryUpdate(D("2026-10-25"), T("12:00"), R("2026-10-25", "12:00", 110, "  new\nnotes ")));
 
-        Assert.True(updated);
-        Assert.Equal(
-            [R("2026-10-25", "07:30", 100, "new notes"), R("2026-10-25", "08:00", 110)],
-            repository.Readings);
-    }
-
-    [Theory]
-    [InlineData(null)]
-    [InlineData("")]
-    [InlineData("  \n ")]
-    public void UpdateNotes_ClearingText_RemovesNotes(string? notes)
-    {
-        var repository = RepositoryWith(R("2026-10-25", "07:30", 100, "old"));
-
-        Assert.True(repository.UpdateNotes(D("2026-10-25"), T("07:30"), notes));
-
-        Assert.Null(Assert.Single(repository.Readings).Notes);
+        Assert.Equal(R("2026-10-25", "12:00", 110, "new notes"), repository.Readings.ElementAt(1));
+        Assert.Equal([null, 10, 20], repository.GetRowsWithUsage(HalfDollarRate).Select(r => r.Usage));
     }
 
     [Fact]
-    public void UpdateNotes_TruncatesTimeWhenLookingUpReading()
+    public void TryUpdate_NewDateAndTime_MovesReadingAndKeepsOrder()
+    {
+        var repository = RepositoryWith(R("2026-10-25", "07:30", 120), R("2026-10-26", "08:00", 110));
+
+        Assert.True(repository.TryUpdate(D("2026-10-25"), T("07:30"), R("2026-10-27", "09:00", 120)));
+
+        Assert.Equal([R("2026-10-26", "08:00", 110), R("2026-10-27", "09:00", 120)], repository.Readings);
+    }
+
+    [Fact]
+    public void TryUpdate_KeyOfAnotherReading_ReturnsFalseAndChangesNothing()
+    {
+        ElectricityReading[] readings = [R("2026-10-25", "07:30", 100), R("2026-10-25", "08:00", 110)];
+        var repository = RepositoryWith(readings);
+
+        Assert.False(repository.TryUpdate(D("2026-10-25"), T("07:30"), R("2026-10-25", "08:00", 105)));
+
+        Assert.Equal(readings, repository.Readings);
+    }
+
+    [Fact]
+    public void TryUpdate_MissingReading_ReturnsFalseAndAddsNothing()
     {
         var repository = RepositoryWith(R("2026-10-25", "07:30", 100));
 
-        Assert.True(repository.UpdateNotes(D("2026-10-25"), new TimeOnly(7, 30, 30), "found"));
+        Assert.False(repository.TryUpdate(D("2026-10-25"), T("08:00"), R("2026-10-25", "09:00", 110)));
 
-        Assert.Equal("found", Assert.Single(repository.Readings).Notes);
+        Assert.Equal(R("2026-10-25", "07:30", 100), Assert.Single(repository.Readings));
     }
 
     [Fact]
-    public void UpdateNotes_MissingReading_ReturnsFalseAndAddsNothing()
+    public void TryUpdate_TruncatesTimesToMinutes()
     {
         var repository = RepositoryWith(R("2026-10-25", "07:30", 100));
 
-        Assert.False(repository.UpdateNotes(D("2026-10-25"), T("08:00"), "nope"));
+        Assert.True(repository.TryUpdate(D("2026-10-25"), T("07:30:30"), R("2026-10-25", "07:30:59", 105)));
 
-        Assert.Equal(1, repository.Count);
-        Assert.Null(Assert.Single(repository.Readings).Notes);
+        Assert.Equal(R("2026-10-25", "07:30", 105), Assert.Single(repository.Readings));
     }
 
     // ---- GetRowsWithUsage ----
